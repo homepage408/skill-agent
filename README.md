@@ -104,9 +104,26 @@ Reusable, framework-agnostic skill guiding senior-level frontend engineering acr
 
 ## Installation & Usage
 
-### 1. Project-Level (Copy to a Target Repository)
+### 1. Copy a Single Skill (Self-Contained)
 
-Copy the skills and layered security components into your target repository's `.claude/` directory (and keep `scripts/hooks/security-check.js` accessible at the configured path):
+Each skill folder is **self-contained** (including its own `references/security.md`), so you can copy just the one you need into any project without broken links:
+
+```bash
+mkdir -p <target-repo>/.claude/skills
+
+# Backend only (includes self-contained backend security checklist)
+cp -r .claude/skills/senior-backend-architect <target-repo>/.claude/skills/
+
+# Frontend only (includes self-contained frontend security checklist)
+cp -r .claude/skills/senior-frontend-engineer <target-repo>/.claude/skills/
+
+# Security review only (Backend + Frontend checklists)
+cp -r skills/security-review <target-repo>/.claude/skills/
+```
+
+### 2. Full Setup — Project-Level (with Layered Security)
+
+Copy all skills and layered security components into your target repository's `.claude/` directory (and keep `scripts/hooks/security-check.js` accessible at the configured path):
 
 ```bash
 mkdir -p <target-repo>/.claude/{skills,rules,agents,commands} <target-repo>/scripts/hooks
@@ -122,7 +139,7 @@ cp scripts/hooks/security-check.js <target-repo>/scripts/hooks/
 
 Then merge the `PostToolUse` block from `hooks/hooks.json` into `<target-repo>/.claude/settings.json` (or `.claude/settings.local.json`).
 
-### 2. User-Level (Global across all projects)
+### 3. Full Setup — User-Level (Global across all projects)
 
 ```bash
 mkdir -p ~/.claude/{skills,rules,agents,commands} ~/scripts/hooks
@@ -138,17 +155,27 @@ cp scripts/hooks/security-check.js ~/scripts/hooks/
 
 To enable the global hook, merge `hooks/hooks.json` into `~/.claude/settings.json` and update the command path to `node ~/scripts/hooks/security-check.js` (or the absolute path on Windows/macOS/Linux).
 
-### 3. Running `/security-check`
+### 4. How to Use
 
-Once installed:
-- Audit active repository changes (`git diff` / `git diff --cached`):
+Once installed, Claude Code loads the relevant skill automatically based on your task, or you can invoke them explicitly:
+
+- **Backend architecture & implementation**:
+  ```text
+  /senior-backend-architect Implement rate limiting and idempotency for the checkout endpoint
+  ```
+- **Frontend engineering & UI**:
+  ```text
+  /senior-frontend-engineer Build a responsive settings page with accessible form validation
+  ```
+- **Security audit on active git diff (`git diff` / `git diff --cached`)**:
   ```text
   /security-check
   ```
-- Audit specific files or directories:
+- **Security audit on specific files or directories**:
   ```text
   /security-check src/api/auth.ts src/components/Profile.tsx
   ```
+- **Automatic guardrail hook**: Runs automatically after `Edit`/`Write` (when `hooks.json` is merged into `settings.json`) and prints warnings to `stderr` for hardcoded secrets/API keys, `eval(`, `dangerouslySetInnerHTML`, `innerHTML`, or raw SQL string concatenation without blocking your workflow.
 
 ## License
 
